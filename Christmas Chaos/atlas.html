@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Chaos · Cuaderno del animador</title>
+<style>
+@font-face{font-family:Programa;src:url(assets/Fraunces_700Bold.ttf)}
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:3vw;background:#142b31;color:#fce5b5;font:18px Programa,Georgia,serif}
+main{display:grid;grid-template-columns:1fr 1fr;gap:4vw}a{color:inherit}button,select{background:#ffdfa7;color:#412421;border:0;padding:9px;font:inherit;cursor:pointer}button:hover{background:#fff}
+img{max-width:100%}#pose{width:min(380px,80vw);margin:auto;background-size:400% 400%;filter:drop-shadow(0 10px 6px #0005)}
+#sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#sheet button{background-color:#214349;background-size:400% 400%;padding:0}
+#sheet button[aria-pressed=true]{outline:3px solid #ffc968}h1{font-size:clamp(26px,5vw,58px);margin:.45em 0}nav{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+#pose::before,#sheet button::before{display:block;content:"";padding-top:100%}nav a{margin-right:1em}</style>
+<nav><a href="galeria.html">Ginger</a><a href="index.html">Volver al juego</a></nav>
+<h1>Cuaderno del animador</h1>
+<select id="who" aria-label="Guardián"><option>Barón Escarcha</option><option>Don Abeto</option><option>General Cascabel</option><option>Bufón Resorte</option><option>Krampus</option><option>Don Tic Tac</option></select>
+<main><section><div id="pose"></div>
+<nav><button id="prev">Anterior</button><button id="next">Siguiente</button><button id="run">Reproducir fila</button></nav>
+<p id="caption"></p><h2>Referencia</h2><img id="ref" alt="Modelo original del guardián"></section>
+<section><h2>Hoja de poses</h2><div id="sheet"></div>
+<p>Elige un dibujo para ampliarlo. La reproducción recorre los cuatro dibujos de la fila. El juego combina las poses con desplazamientos y efectos.</p>
+<img id="scene" alt="Decorado del acto final"></section></main>
+<script>
+const el=id=>document.getElementById(id);
+let frame=0,timer;
+function pick(i){
+ frame=(16+i)%16;
+ el('pose').style.backgroundImage=el('sheet').children[frame].style.backgroundImage;
+ el('pose').style.backgroundPosition=el('sheet').children[frame].style.backgroundPosition;
+ el('caption').textContent='Pose '+(frame+1)+' de 16';
+ Array.from(el('sheet').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===frame));
+}
+function stopRow(){clearInterval(timer);timer=null;el('run').textContent='Reproducir fila'}
+function load(){
+ stopRow();
+ const id=el('who').selectedIndex;
+ el('ref').src='assets/modelo'+id+'.webp';el('scene').src='assets/set'+id+'.webp';
+ el('sheet').textContent='';
+ for(let i=0;i<16;i++){
+   const b=document.createElement('button');
+   b.setAttribute('aria-label','Pose '+(i+1));
+   b.style.backgroundImage='url(assets/act'+id+'.webp)';
+   b.style.backgroundPosition=i%4*100/3+'% '+Math.floor(i/4)*100/3+'%';
+   b.onclick=()=>{stopRow();pick(i)};el('sheet').appendChild(b);
+ }
+ pick(0);
+}
+el('who').onchange=load;
+el('prev').onclick=()=>{stopRow();pick(frame-1)};
+el('next').onclick=()=>{stopRow();pick(frame+1)};
+el('run').onclick=()=>{
+ if(timer)return stopRow();
+ timer=setInterval(()=>pick(frame-frame%4+(frame+1)%4),155);
+ el('run').textContent='Pausar';
+};
+load();
+</script></html>

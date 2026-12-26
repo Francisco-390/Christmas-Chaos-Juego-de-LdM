@@ -46,15 +46,6 @@ body[data-view=home] #game{background:var(--ink)}
 #choices .level :is(h3,small){color:inherit}
 #game #choices .level:hover{translate:-50% 0}
 #select h2{pointer-events:none}
-#hud .life,#health,#belt,#call{color:var(--ink);background:var(--paper);border:5px double var(--ink);border-radius:1px;box-shadow:3px 4px var(--ink);font-family:Fraunces}
-#health{color:var(--wax);padding:6px 12px 6px 58px;position:relative;rotate:-3deg;white-space:nowrap}
-#health::before,.life::after{content:"";position:absolute;inset:2px auto 2px 4px;width:50px;background:center/contain no-repeat url(assets/reloj4.webp)}
-#hud .life{position:relative;padding-inline:45px}
-.life::after{background-image:url(assets/p8.webp);width:52px;left:auto;right:-16px;rotate:14deg}
-#hud :is(#power,#weapon,#phase,#dash,#points,#name){color:var(--pine);text-shadow:none}
-#hud .meter{border:2px solid var(--ink);background:#674237}
-#hud #hp{background:var(--wax);transition:width .12s}
-#hud #charge{background:#ff84b4}
 #game .tools button{background:var(--pine);border:2px solid var(--stock);border-radius:50%;color:var(--stock)}
 #call{padding:6px 14px;font-size:20px;max-width:720px}
 @media(max-width:680px){
@@ -107,7 +98,7 @@ body[data-view=home] #game{background:var(--ink)}
 #player[data-suit="mint"]{filter:hue-rotate(97deg)}
 #player[data-suit="gold"]{filter:sepia(1) saturate(2)}
 .clockFight #bossArt::after{display:none!important}
-.clockFight #bossArt{background-size:contain!important;background-position:center bottom!important}
+
 .showBoxes #player::after,.showBoxes .threat::after{content:"";position:absolute;pointer-events:none;outline:2px solid #fff;background:#e9104855}
 .showBoxes #player::after{width:38px;height:var(--height);left:-19px;bottom:5px;background:#05ffe677}
 .showBoxes .threat::after{width:var(--diameter);height:var(--diameter);translate:-50% -50%;border-radius:50%}
@@ -126,8 +117,6 @@ body[data-view=story] #top{display:none}
 @supports not (inset:0) {
  .screen,.vignette,.grain,#stage,#hud,#loading,#backdrop,.flurry,#effects,#objects,#bossArt,#choices{left:0;top:0;right:0;bottom:0}
  #home .hero-copy{left:2.8%;top:48%}
- #health::before,.life::after{top:2px;bottom:2px;left:4px}
- .life::after{left:auto;right:-16px}
  .attack #bossArt[data-form="1"]::after{top:-6%;left:0;right:0;height:428px}
  .dark #aura{left:0;right:0;top:0;bottom:0}
  .icy::after{top:610px;bottom:0;left:0;right:0}
@@ -157,7 +146,6 @@ body[data-view=story] #top{display:none}
 #select .panel>p{margin-bottom:7px}
 #select .excursions{margin-bottom:8px}
 #game .panel-screen{scrollbar-color:#714830 #edc583}
-#health::before{background-image:url(assets/ginger.webp)}
 #result .stats strong,#result .stats small{color:var(--ink)}
 #result #medal{text-shadow:none;background:var(--stock)}
 #game .tools button{background-position:center;background-size:82% 82%;background-repeat:no-repeat;font-size:0;width:44px;height:44px;border-radius:50%}

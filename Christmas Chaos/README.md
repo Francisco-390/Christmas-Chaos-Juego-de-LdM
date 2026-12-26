@@ -1,9 +1,21 @@
-# Christmas Chaos 5.0 · La estrella rota
+# Christmas Chaos 7.0 · La estrella rota
 
 **Francisco Martínez Berzal**  
 1.º DAM · Lenguajes de Marcas y Sistemas de Gestión de Información
 
 Ginger tiene una noche para reunir los cinco trozos de la estrella que guiaba el trineo. Cada guardián tiene tres formas y deja pistas antes de atacar.
+
+## Arenas en movimiento
+
+Para instalar la edición completa, extrae el ZIP en una carpeta y abre `index.html`. El paquete de cambios sirve exclusivamente para una copia de Christmas-Chaos-5.0-Ronda-2.zip. Superpón los archivos en su raíz y acepta la sustitución. Conserva una copia del original.
+
+**Primera partida recomendada**. Abre Club de Ginger → Salón de retos → Ensayar un ataque. Elige Alud, fase II, y pulsa Ver una esquiva. La demostración reproduce entradas a media velocidad. Después puedes repetir el mismo ataque sin perder vidas. Desactiva Ver colisiones para ver el dibujo limpio.
+
+El contorno naranja indica peligro de contacto. Cuando el jefe se ilumina en dorado, tus disparos hacen un 28 % más de daño. Los huecos en el suelo cuestan un golpe si caes al fondo. Las plataformas se atraviesan al subir y te llevan al moverse. Las que tiemblan están a punto de ceder. Mantén U para mirar hacia el rival aunque estés retrocediendo.
+
+La carta del corazón indica tus vidas. Cada estrella representa 20 puntos de especial. Las cinco juntas en dorado indican que puedes usarlo. La barra fina del rival lleva dos marcas en los umbrales de fase. El trineo lleva una y Medianoche no lleva ninguna. En la fábrica, los puentes y el tutorial mide el objetivo. La pausa reúne arma, especial, recarga de dash, puntos y tiempo.
+
+La IA adaptó el marcador en HTML, CSS y JavaScript, incorporó la ilustración del corazón alado y añadió pruebas de interfaz en `pruebas/marcador.js`.
 
 ## Edición de teatro
 
@@ -33,12 +45,12 @@ La página `galeria.html` permite revisar la referencia de Ginger, sus 23 estado
 | Parry | Pulsa salto otra vez en el aire junto al caramelo rosa | A otra vez |
 | Agacharse | S o ↓ | Abajo |
 | Apuntar arriba o en diagonal | ↑ sola o con una dirección | Arriba o diagonal |
-| Fijar la mira a la derecha | U | RT |
+| Orientarse hacia el jefe | U | RT |
 | Disparar | Mantén J | X |
 | Dash | K o Mayús | B |
 | Cambiar arma | I | RB |
 | Elegir especial | O | LB |
-| Usar especial con la barra llena | L | Y |
+| Usar especial con cinco cartas llenas | L | Y |
 | Pausar | Esc | Start |
 
 Los controles táctiles aparecen en dispositivos de puntero grueso. En móvil conviene usar orientación horizontal. En el trineo, sube y baja con ↑ y ↓. En Ajustes puedes cambiar música y efectos, reducir el movimiento y activar el contador de FPS.
@@ -63,17 +75,17 @@ Rompe las jaulas de la fábrica con J y toca cada estrella liberada. Salta para 
 | Normal | 3 | 1,22 | 0,79 | 0,90 | ×1,3 |
 | Pesadilla | 2 | 1,35 | 0,68 | 0,80 | ×1,7 |
 
-La espera se aplica al temporizador entre secuencias. Los proyectiles que se alejan fuera de la zona jugable dejan de bloquear la siguiente secuencia. Los rebotes y avisos pendientes se respetan. La fábrica usa Normal con tres vidas. En Pesadilla se combinan columnas y barridos y aparece Medianoche al vaciar la primera barra del jefe. El tutorial utiliza Fácil.
+La espera se aplica al descanso tras la recuperación. El aviso inicial dura 1,08 s en Fácil, 0,92 s en Normal y 0,82 s en Pesadilla. En Pesadilla los cinco guardianes principales tienen una última fase llamada Medianoche. La fábrica usa Normal y el tutorial usa Fácil.
 
 El guardado usa localStorage. Cuando el navegador permite acceder al mismo almacenamiento de la versión 3, Clásica pasa a Fácil y Caótica a Normal. Los récords de Tranquila se identifican como históricos y las partidas de esa modalidad continúan en Fácil. Cambiar de navegador, dirección o archivo local puede separar las partidas.
 
 ## Salón de retos
 
-- **Práctica** permite repetir siete patrones por jefe sin perder vidas. El contador de impactos permite medir tus progresos. El remate usa la tercera fase. Activa las colisiones para ver el rectángulo de Ginger y los círculos de peligro. Pausa con Esc y vuelve a Retos para cambiar de patrón.
+- **Práctica** permite repetir ocho ataques por jefe y escoger la fase. Medianoche está disponible con los cinco guardianes principales en Pesadilla. Para practicar con el reloj hay que desbloquearlo primero. Pulsa Esc para volver a Retos.
 - **Cinco seguidos** conserva vidas, puntuación y tiempo. Si reintentas, empiezas desde el Barón. **Contrarreloj** da 75 segundos para vencer al guardián elegido. **A un corazón** acaba tras el primer golpe. Estos tres modos se juegan al 100 % de velocidad.
 - **Dos jugadores** es un duelo local en un teclado. La segunda galleta usa F/H, T para saltar, G para agacharse, V para disparar Menta y B para el impulso. Ambos comparten corazones, invulnerabilidad tras el golpe y energía. Ginger controla el parry, los cambios de arma y el especial. El jefe recibe un 45 % más de vida.
 - **Noche polar** cambia el fondo y apaga las luces por intervalos. Reducir movimiento evita el apagón.
-- **Don Tic Tac** se abre al ganar a cada uno de los cinco jefes en Pesadilla, en aventura o en duelos normales, con esta edición. Los relojes se frenan cada segundo. Su combate tiene tres fases.
+- **Don Tic Tac** se abre al ganar a cada uno de los cinco jefes en Pesadilla, en aventura o en duelos normales, con esta edición. Las agujas de latón sirven de apoyo y el segundero rojo es peligroso. Su combate tiene tres fases.
 
 ## Progreso y controles
 
@@ -86,8 +98,8 @@ El perfil se guarda en el navegador. Si cambias la ruta local o juegas con el HT
 ## Organización y CSS
 
 - `index.html` contiene las pantallas, los botones, el escenario y los marcadores.
-- `cartel.css` incluye el programa de teatro, los modos extra y las adaptaciones para pantallas pequeñas. El conjunto de hojas tiene 100 reglas de animación @keyframes. Fraunces se distribuye con su licencia en `assets/OFL.txt`.
-- `js/jefes/` contiene un controlador por guardián. Comparten la física y los generadores de proyectiles. `js/club.js` gestiona los retos, las compras y las preferencias.
+- `cartel.css` incluye el programa de teatro, los modos extra y las adaptaciones para pantallas pequeñas. El conjunto de hojas tiene 109 reglas de animación @keyframes. Fraunces se distribuye con su licencia en `assets/OFL.txt`.
+- `js/jefes/` contiene un controlador por guardián. Cada archivo define la arena y ocho acciones. En `js/arena.js` se resuelven el tiempo de aviso, la física, el contacto y el aterrizaje. `js/club.js` gestiona los retos, las compras y las preferencias.
 - `style.css` organiza la portada, los paneles y la adaptación de pantalla mediante Grid y Flexbox.
 - `ginger.css` asigna a cada estado una hoja WebP y una animación por pasos.
 - `stage.css` controla el telón, los planos del escenario, la nieve, el mapa, el HUD, los impactos, las secuencias de jefes y el epílogo. Las animaciones de Ginger se completan con movimientos CSS y efectos de disparo.
@@ -102,12 +114,10 @@ Francisco Martínez Berzal aportó el proyecto base, las imágenes de partida, l
 
 En la versión 5.0 la IA generó el cartel, 28 dibujos nuevos de Ginger, las poses de Don Tic Tac, los iconos y objetos adicionales. También integró los recursos, escribió los controladores y pruebas y adaptó el audio. Se conservan las hojas de carrera y agachado de la versión 4.2. Hay patrones que comparten trayectorias y dibujos, y se reutilizan fotogramas de los jefes con animación CSS. Los trajes son cambios de color.
 
-## Verificación y límites
+En la edición 7.0 la IA desarrolló el motor y los seis guiones de combate, preparó nuevas ilustraciones con generación de imágenes y las organizó en hojas WebP. También adaptó la música, programó el generador de esquivas y realizó pruebas automatizadas. La galería `atlas.html` incluye referencias y un visor de los 96 fotogramas. Los ataques combinan poses, objetos y movimientos. Se reutilizan algunos gestos, proyectiles y efectos. Las formas de fase combinan ilustraciones y transiciones animadas. La banda sonora usa seis motivos con variaciones por fase y sonidos sintetizados.
 
-Las pruebas son opcionales. Con Node.js disponible, ejecuta `node pruebas/probar.cjs` desde la carpeta del proyecto. No se necesitan paquetes adicionales. El simulador sustituye el navegador por objetos de prueba y usa entradas sintéticas.
+## Pruebas opcionales
 
-- Se encontró una ruta sin recibir daño para cada una de 260 combinaciones aisladas de jefe, fase, ataque y dificultad. Las pruebas parten de posiciones definidas. No cubren todas las posibles entradas a cada ataque.
-- Se completaron los 15 duelos con Canela y Aurora habilitadas, permitiendo varios intentos. También se completaron el tutorial, la fábrica, los puentes y las tres dificultades de vuelo.
-- Se comprobaron la pausa, la vulnerabilidad del dash, la diferencia de alcance, el avance de campaña y el acceso al epílogo.
-- El simulador completó los 35 ensayos, los tres niveles del reloj sin golpes y las comprobaciones del segundo jugador y la tienda. Además de probar el relevo con victorias forzadas, otro ensayo completó Cinco seguidos en Fácil de principio a fin con Canela y Aurora, en 92,9 segundos simulados y con una vida.
-- Se revisaron pantallas locales con Qt WebEngine 5, incluida la portada en formato vertical. En ese motor antiguo se desactiva la lectura de mando por fallos del entorno. Usa un navegador actual para el mando. No se verificaron los 60 FPS sostenidos, los botones en una pantalla táctil real, el mando físico, dos personas simultáneas ni el balance del sonido.
+Con Node.js y sin dependencias externas, ejecuta `node pruebas/probar.cjs`. Para repetir solo las esquivas usa `node pruebas/probar.cjs patrones`. El generador opcional `node pruebas/probar.cjs generar` imprime nuevas rutas por consola. Los ejemplos incluidos en `js/rutas.js` se reproducen con `js/ejemplo.js`.
+
+Consulta [RONDAS.md](RONDAS.md) para ver los resultados, las comprobaciones pendientes y la guía de cada ronda. [PROMPTS.md](PROMPTS.md) contiene indicaciones para ilustrar tiras adicionales de cada ataque.

@@ -1,0 +1,40 @@
+Intervalos del Barón en segundos [ '4.85', '3.99', '3.57' ]
+OK Ronda 1
+OK El dash permite recibir daño
+OK Pausa
+OK Alcance de Canela
+OK Avance entre actos
+OK Epílogo
+OK Notas finales
+mini 7 2 true workshop
+OK Se inicia el ciclo ilustrado
+OK Disparo independiente de la zancada
+OK Al soltar J continúa la carrera
+OK Carrera hacia la izquierda
+OK 472 rutas sin daño en ataques aislados
+easy 0 1 16.0 1 1/2/3
+easy 1 1 16.2 3 1/2/3
+easy 2 1 20.4 0 1/2/3
+easy 3 1 22.9 0 1/2/3
+easy 4 1 23.1 1 1/2/3
+easy 5 1 21.4 2 1/2/3
+normal 0 1 18.9 0 1/2/3
+normal 1 2 19.2 1 1/2/3
+normal 2 1 21.6 1 1/2/3
+normal 3 1 24.8 1 1/2/3
+normal 4 4 27.0 2 1/2/3
+normal 5 1 20.7 2 1/2/3
+hard 0 5 29.6 1 1/2/3/4
+hard 1 6 27.3 1 1/2/3/4
+hard 2 1 32.1 1 1/2/3/4
+hard 3 12 35.2 1 1/2/3/4
+hard 4 17 31.5 1 1/2/3/4
+hard 5 63 24.3 0 1/2/3
+tutorial 6 true 1 result
+path 11 0 true result [ 0, 0, 0, 0, 0 ]
+flight 1 easy true 0 0 result
+flight 1 normal true 0 0 result
+flight 1 hard true 0 0 result
+OK 40 ensayos repetibles
+OK marcador · 59 estados de jefe y cuatro modalidades
+OK plataformas, cuerpo móvil, especial y audio simulado 1773

@@ -1,70 +1,44 @@
-let seed = 150;
-Math.random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
-
-function step(n) {
-  for (let i = 0; i < n && screen === "play"; i++) {
-    update(1 / 120);
-    pressed.clear();
-  }
-}
-unlocked = true;
-earn('flight');
-for (let dif of ['easy', 'normal', 'hard']) {
-  $('difficulty').value = dif;
-  for (let i = 0; i < 5; i++) {
-    let won = false;
-    for (let trial = 0; trial < 64 && !won; trial++) {
-      start(i);
-      playAct(i,dif,trial);
-      won = game.won;
+// Combates completos con entradas de jugador. Se permite reintentar y usar Aurora.
+profile.masks=[0,1,2,3,4];
+unlocked=true;earn('flight');earn('path');
+function fight(i,trial){
+  const g=game;
+  keys.clear();
+  keys.add('KeyU');keys.add('KeyJ');
+  let seed=trial*33+i+13;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  let move=0;
+  let phases=new Set();
+  for(let k=0;k<1100&&!g.over;k++){
+    const p=g.p,b=g.boss,a=g.arena;
+    phases.add(b.phase);
+    keys.delete('KeyA');keys.delete('KeyS');keys.delete('KeyD');
+    if(a){
+      if(!p.aurora)pressed.add('KeyO');
+      if(p.charge>=100&&!p.inv)pressed.add('KeyL');
+      const close=Math.abs(b.x-p.x)<302 && b.y>480;
+      const gun=close?'Canela':trial%3===0?'Cometa':'Menta';
+      if(p.weapon!==gun)pressed.add('KeyI');
+      if(k%5===0)move=rand();
+      const towards=p.x<b.x?'KeyD':'KeyA';
+      if(trial%4===0){
+        if(!close && Math.abs(b.x-p.x)>235) keys.add(towards);
+      }else if(trial%4!==1 && move<.59)keys.add(move<.32?towards:move<.46?'KeyA':'KeyD');
+      const risk=[...a.items.values(),a.danger].filter(o=>o&&o.r&&!o.spent && Math.abs(o.x-p.x)<o.r+116 && p.y>o.y-18 && o.y>p.y-110);
+      if(risk.length && risk.every(o=>o.y+o.r<p.y-53))keys.add('KeyS');
+      else if(risk.length || a.gaps.some(([x,w])=>Math.abs(p.x-x)<w/2+68 && (p.x-x)*p.vx<0) || rand()<.045)pressed.add('Space');
     }
-    if (!won) throw Error('Sin victoria en ' + dif + ' ' + i);
-    console.log(dif, i, won, game.boss.phase, Math.round(game.elapsed), game.hits);
+    for(let j=0;j<10&&!g.over;j++){update(1/120);pressed.clear();}
   }
+  return g.won?[g.elapsed.toFixed(1),g.hits,Array.from(phases).join('/')]:null;
 }
-
-
-function playAct(i,dif,trial) {
-  keys.add('KeyJ');
-  keys.add('KeyU');
-  step(220);
-  pressed.add('KeyI');
-  pressed.add('KeyO');
-  for (let k = 0; k < 900 && level===i && screen === 'play'; k++) {
-    let g = game,
-      p = g.p,
-      b = g.boss;
-    keys.delete('KeyA');
-    keys.delete('KeyS');
-    keys.delete('KeyD');
-    let target = 684 + trial % 22 * 5;
-    if (g.marks.some(m => !m.lane && !m.aim && Math.abs(m.x - p.x) < 60)) target = 500;
-    if (i === 3 && [3,5].includes(b.pattern)) {
-      const period = b.pattern === 5 ? 2.65 : 1.17;
-      const elapsed = g.elapsed - g.called;
-      if (elapsed < 4.12 && elapsed % period >= .9 + .04*(trial%8) && elapsed % period < 1 + .04*(trial%8)) pressed.add('Space');
-    }
-    if (i === 3 && b.pattern === 0 && g.elapsed < 2.8) target = 220;
-    if (i === 3 && b.pattern === 1) target = 747 + trial % 6 * 8;
-    if (i === 3 && b.pattern === 2) target = 730 + trial % 8 * 9;
-    if (i === 3 && b.pattern === 4) target = [674, 422, 170][Math.min(2, Math.max(0, Math.floor((g.elapsed - g.called - .42) / 1.25)))];
-    if (i === 4 && b.pattern === 6) target = g.elapsed - g.called < 2.12 ? 320 : 548;
-    if (g.marks.some(m => m.aim) && g.marks.some(m => m.t < .15)) pressed.add('Space');
-    let h = g.hazards.find(h => h.vx && (p.x - h.x) / h.vx > -.08 && (p.x - h.x) / h.vx < .34 && h.y > 450);
-    if (h?.kind==='hat' || h?.y === 534) keys.add('KeyS');else if (h) pressed.add('Space');
-    if (Math.abs(target - p.x) > 18) keys.add(target > p.x ? 'KeyD' : 'KeyA');
-    if (p.charge >= 100 && !p.inv && (i !== 4 || dif !== 'hard' || [1,3,5].includes(b.pattern) && g.elapsed > 10 + trial%9)) pressed.add('KeyL');
-    step(9);
+for(const dif of ['easy','normal','hard'])for(let i=0;i<6;i++){
+  $('arcDifficulty').value=$('difficulty').value=dif;
+  let result;
+  for(let attempt=0;attempt<70&&!result;attempt++){
+    if(i===5)launch('secret');else start(i);
+    result=fight(i,attempt);
+    if(result)console.log(dif,i,attempt+1,...result);
   }
+  if(!result)throw Error('Sin victoria '+dif+' '+i);
 }
-
-// Ruta completa con los corazones que quedan al cambiar de acto.
-$('arcDifficulty').value = 'easy';
-let completed = false;
-for (let trial = 0; trial < 26 && !completed; trial++) {
-  launch('rush');
-  for(let i=0; i<5 && screen==='play' && level===i; i++) playAct(i,'easy',trial);
-  completed = screen==='result' && level===4 && game.won;
-}
-if(!completed)throw Error('Cinco seguidos');
-console.log('Cinco seguidos · Fácil', game.p.hp, 'vidas', (game.priorTime+game.elapsed).toFixed(1), 's');

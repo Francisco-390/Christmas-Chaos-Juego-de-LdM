@@ -23,6 +23,7 @@ function visit(id) {
   if (id === 'arcade') {
     $('secret').disabled = profile.masks.length < 5;
     say('secretHint', $('secret').disabled ? 'Vence a todos en Pesadilla para abrir el reloj. '+profile.masks.length+' / 5' : 'Don Tic Tac te espera en la torre.');
+    $('clockTrial').disabled=profile.masks.length<5;
     patterns();
   }
   if (id === 'store') storeFront();
@@ -34,7 +35,10 @@ function visit(id) {
     if (profile.egg) say('eggHint','Encontraste la moneda escondida en el cartel.');
   }
   if (id==='settings') bindings();
-  if (id==='paused') $('leaveArcade').hidden = !game?.event;
+  if (id==='paused') {
+    $('leaveArcade').hidden = !game?.event;
+    pauseHud(game);
+  }
 }
 function storeFront() {
   say('wallet',profile.coins+' monedas de chocolate');
@@ -71,12 +75,19 @@ function option(id,text,value) {
   o.textContent=text; o.value=String(value);
 }
 levels.forEach((l,i)=>option('rival',l.boss,i));
+function trialPhase(){
+  const blocked=$('arcDifficulty').value!=='hard'||($('clockTrial').checked&&profile.masks.length>=5);
+  $('midnightTrial').disabled=blocked;
+  if(blocked && $('actPractice').value==='4') $('actPractice').value='1';
+}
+$('arcDifficulty').onchange=trialPhase;
 function patterns(){
+  trialPhase();
   const l=levels[Number($('rival').value)||0];
   $('pattern').replaceChildren();
-  l.attacks.forEach((a,i)=>option('pattern',a,i));
+  ($('clockTrial').checked && profile.masks.length>=5 ? reloj.moves.map(m=>m[0]) : l.attacks).forEach((a,i)=>option('pattern',a,i));
 }
-$('rival').onchange=patterns;
+$('clockTrial').onchange=$('rival').onchange=patterns;
 for (const key of Object.keys(events)) $(key).onclick=()=>launch(key);
 function outfit(g) {
   g.rate=profile.rate;
@@ -110,7 +121,10 @@ function launch(event, index, previous) {
   }
   if (event==='train') {
     g.drill=Number($('pattern').value)||0;
-    b.phase=g.drill===4?3:Number($('actPractice').value)||1;
+    g.clockTrial=!!$('clockTrial').checked && profile.masks.length>=5;
+    trialPhase();
+    if(g.clockTrial)g.title=events.train+' · Don Tic Tac';
+    b.phase=Number($('actPractice').value)||1;
     g.boxes=$('boxes').checked;
     g.intro=.85;
   }
@@ -121,35 +135,6 @@ function launch(event, index, previous) {
   resetView();
   if (event==='mirror') bg($('backdrop'),['castle','village','sky','factory','theatre'][level]);
   if (event==='secret') bg($('backdrop'),'theatre');
-}
-function exhibition(dt,g,b) {
-  if (g.event==='train') b.hp=b.max;
-  else b.phase=b.hp/b.max>.66?1:b.hp/b.max>.33?2:3;
-  b.attackTimer-=dt;
-  if (b.attackTimer>0 || g.events.length || g.hazards.some(stillDangerous)) return;
-  b.sequence++;
-  if (g.event==='train') {
-    b.pattern=g.drill;
-    if (b.pattern===4) finale(b);
-    else if (b.pattern===5) nightmare(b);
-    else {perform(b.pattern);attack(b);}
-    return;
-  }
-  // Las agujas frenan en cada segundo y recuperan el tiempo perdido.
-  b.pattern=(b.sequence-1)%3;
-  perform(b.pattern);
-  g.call=['Tic · salto','Tac · agáchate','¡Cambio de hora!'][b.pattern];
-  const count=b.phase+1;
-  for(let n=0;n<count;n++){
-    const high=b.pattern===1 || b.pattern===2 && n%2===1;
-    const dir=b.pattern===2?1:-1, y=GROUND-(high?76:27);
-    later(n*1.35,()=>cue(.78,{lane:true,y,high,dir},()=>{
-      const v=dir*(340+20*b.phase)*g.d.speed;
-      spawn(dir>0?-36:952,y,v,0,high?17:23,'watch',{clock:v});
-      tone(high?810:420,.13,sfxVol*.14,'triangle');
-    }));
-  }
-  b.attackTimer=(count*1.35+1)*g.d.delay;
 }
 function account(g,won,total) {
   $('returnArcade').hidden=!g.event;
@@ -185,11 +170,12 @@ function clubStep(g,dt) {
   }
   if(g.event==='mirror' && g.elapsed%7<2) g.dark=2-g.elapsed%7;
   if(profile.assist && g.dif==='easy' && !g.event && !g.mode && !g.mini && g.p.y===GROUND && !g.p.duck){
-    const danger=g.hazards.some(h=>h.vx && (g.p.x-h.x)/h.vx>0 && (g.p.x-h.x)/h.vx<.23 && h.y>GROUND-48);
+    const danger=g.arena?.danger && Math.abs(g.arena.danger.x-g.p.x)<170 || Array.from(g.arena?.items.values()||[]).some(h=>h.r && Math.abs(h.x-g.p.x)<113 && h.y>555) || g.hazards.some(h=>h.vx && (g.p.x-h.x)/h.vx>0 && (g.p.x-h.x)/h.vx<.23 && h.y>GROUND-48);
     if(danger){pressed.add('Space');g.helped=true;}
   }
   const q=g.partner;
   if(!q) return false;
+  q.face=g.boss.x<q.x?-1:1;
   const move=Number(down('KeyH'))-Number(down('KeyF'));
   for(const key of ['dash','dashCD','shootCD','recoil']) q[key]=Math.max(0,q[key]-dt);
   const standing = q.y>=GROUND || q.grounded;
@@ -201,13 +187,7 @@ function clubStep(g,dt) {
     q.vx=(q.slide||0)+clamp(q.vx-(q.slide||0),-1850*dt,1850*dt);
   }
   q.slide=q.dash?0:q.vx;
-  q.x=clamp(q.x+(q.vx+(g.push||0))*dt,46,805);
-  q.vy+=1750*dt;
-  q.y=Math.min(GROUND,q.y+q.vy*dt);
-  const a=g.branch;
-  q.grounded=!!a && q.vy>=0 && Math.abs(q.x-a.x)<100 && q.y>=a.y && q.y-a.y<15;
-  if(q.grounded)q.y=a.y;
-  if(q.y>=GROUND || q.grounded)q.vy=0;
+  g.arena.land(q,dt);
   if(down('KeyV') && !q.shootCD)fire(g,q);
   return false;
 }
@@ -225,21 +205,19 @@ function drawClub(g) {
   }
   $('world').classList.toggle('showBoxes',!!g.boxes);
   $('world').classList.toggle('clockFight',g.event==='secret');
-  if(g.event==='secret') {
-    const art='reloj'+(g.boss.phase===3?2:g.elapsed-g.called<.85||g.boss.phase===2?1:0);
-    if($('bossArt').dataset.clock!==art || $('bossArt').dataset.clockPhase!==String(g.boss.phase)){
-      bg($('bossArt'),art);$('bossArt').dataset.clock=art;
-      $('bossArt').dataset.clockPhase=String(g.boss.phase);
-    }
-  } else $('bossArt').dataset.clock='';
   if(g.boxes) {
     $('player').style.setProperty('--height',g.p.duck?'47px':'72px');
     for (const h of g.hazards) h.node?.style.setProperty('--diameter',h.r*2+'px');
   }
-  bar.hidden=!g.event;
-  if (g.event) say('modeBar',g.event==='train'?levels[level].attacks[g.drill]+' · '+g.hits+' golpes':
+  // Un contador solo cuando forma parte de las reglas del reto.
+  const info=g.event==='train'?signatures[g.clockTrial?5:level].moves[g.drill][0]+' · '+g.hits+' golpes':
     g.event==='timed'?Math.max(0,75-g.elapsed).toFixed(1)+' s':
-    g.event==='rush'?'Acto '+(level+1)+' de 5 · '+(g.priorTime+g.elapsed).toFixed(1)+' s':events[g.event]);
+    g.event==='rush'?'Acto '+(level+1)+' de 5 · '+(g.priorTime+g.elapsed).toFixed(1)+' s':
+    g.mode==='path'?'Tronco '+(g.at+1)+' / 12':
+    g.mode==='tutorial'?'Lección '+Math.min(6,g.step+1)+' / 6':
+    g.mini?g.stars+' / 7 estrellas · '+g.sent+' / 10 jaulas':'';
+  bar.hidden=!info;
+  if (info) say('modeBar',info);
 }
 
 // La asignación solo afecta al teclado. Mando y táctil usan acciones internas.

@@ -4,11 +4,13 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <meta name="theme-color" content="#142d33">
-        <title>Christmas Chaos — La estrella rota</title>
+        <title>Christmas Chaos 7.0 — La estrella rota</title>
         <link rel="stylesheet" href="style.css">
         <link rel="stylesheet" href="ginger.css">
         <link rel="stylesheet" href="stage.css">
         <link rel="stylesheet" href="cartel.css">
+        <link rel="stylesheet" href="marcador.css">
+    <link rel="stylesheet" href="arena.css">
     </head>
     <body>
         <div id="loading">Christmas Chaos <progress id="load" max="1">
@@ -25,12 +27,14 @@
                 <div class="flurry near">
                 </div>
                 <div id="stage">
+                    <div id="scenery"></div>
                     <div id="enemy">
                         <div id="bossArt">
                         </div>
                         <div id="aura">
                         </div>
                     </div>
+                    <div id="troupe"></div>
                     <div id="objects">
                     </div>
                     <div id="player">
@@ -44,34 +48,17 @@
                 <div id="hud" aria-label="Estado del combate">
                     <div id="performanceMeter" hidden>
                     </div>
-                    <div id="health">
-                    </div>
-                    <div class="life">
-                        <b id="name">
-                        </b>
-                        <div class="meter">
-                            <i id="hp">
-                            </i>
+                    <div id="hand">
+                        <span id="health" role="status"></span>
+                        <div id="energy" role="meter" aria-valuemin="0" aria-valuemax="100">
+                            <i id="pip0"></i><i id="pip1"></i><i id="pip2"></i><i id="pip3"></i><i id="pip4"></i>
                         </div>
-                        <small id="phase">
-                        </small>
                     </div>
-                    <div id="belt">
-                        <div>
-                            <span id="power">
-                            </span>
-                            <div class="meter">
-                                <i id="charge">
-                                </i>
-                            </div>
-                        </div>
-                        <span id="weapon">
-                        </span>
-                        <span id="dash">
-                        </span>
-                        <span id="points">
-                        </span>
+                    <div id="track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                        <i id="hp"></i>
                     </div>
+                    <div id="cueTitle" role="status" hidden></div>
+                    <div id="switchNote" role="status" hidden></div>
                 </div>
                 <div id="modeBar" hidden></div>
                 <p id="call" role="status">
@@ -160,9 +147,11 @@
                     <p id="secretHint"></p>
                     <details open><summary>Ensayar un ataque</summary>
                     <label class="setting">Ataque <select id="pattern"></select></label>
-                    <label class="setting">Fase <select id="actPractice"><option value="1">I</option><option value="2">II</option><option value="3">III</option></select></label>
+                    <label class="setting">Fase <select id="actPractice"><option value="1">I</option><option value="2">II</option><option value="3">III</option><option id="midnightTrial" value="4" disabled>IV · Medianoche</option></select></label>
                     <label class="setting">Ver colisiones <input type="checkbox" id="boxes" checked></label>
-                    <button id="train">Practicar sin perder vidas</button></details>
+                    <label class="setting">Ensayar a Don Tic Tac <input id="clockTrial" type="checkbox" disabled></label>
+                    <button id="train">Practicar sin perder vidas</button>
+                    <button id="example">Ver una esquiva</button><p>El ejemplo va a media velocidad. Después te toca ensayar desde la misma posición.</p></details>
                     <p>En Cinco seguidos, conserva tus corazones de un duelo al siguiente. En Contrarreloj tienes 75 segundos. En Noche polar el escenario se oscurece por intervalos.</p>
                     <p>Dos jugadores comparten vidas en un teclado. La segunda galleta usa F y H para moverse, T para saltar, G para agacharse, V para disparar y B para el impulso.</p>
                 </div>
@@ -263,7 +252,7 @@
                         </div>
                         <div>
                             <kbd>J</kbd>
-                            <span>Disparar · U fija la mira a la derecha</span>
+                            <span>Disparar · U mira hacia el jefe</span>
                         </div>
                         <div>
                             <kbd>K</kbd>
@@ -332,7 +321,13 @@
             <section id="paused" class="screen panel-screen" hidden>
                 <div class="panel small">
                     <h2>Entreacto</h2>
-                    <p>Ginger se toma un respiro.</p>
+                    <dl id="inventory">
+                        <dt>Arma</dt><dd id="weapon"></dd>
+                        <dt>Especial</dt><dd id="power"></dd>
+                        <dt>Dash</dt><dd id="dash"></dd>
+                        <dt>Puntos</dt><dd id="points"></dd>
+                        <dt>Tiempo</dt><dd id="elapsed"></dd>
+                    </dl>
                     <button id="resume" class="primary">Continuar</button>
                     <button id="leaveArcade" data-open="arcade" hidden>Volver a retos</button>
                     <button id="restart">Reintentar</button>
@@ -390,13 +385,18 @@
         <script src="js/jefes/cascabel.js"></script>
         <script src="js/jefes/resorte.js"></script>
         <script src="js/jefes/krampus.js"></script>
+        <script src="js/jefes/reloj.js"></script>
+        <script src="js/arena.js"></script>
         <script src="js/game.js">
         </script>
+        <script src="js/marcador.js"></script>
         <script src="js/view.js">
         </script>
         <script src="js/extra.js">
         </script>
         <script src="js/club.js"></script>
+        <script src="js/rutas.js"></script>
+        <script src="js/ejemplo.js"></script>
         <script src="js/start.js">
         </script>
     </body>

@@ -13,7 +13,7 @@ $('arcDifficulty').value='normal';
 start(3,true);
 const save=JSON.stringify(readStorage('chaosCampaign4',null));
 $('boxes').checked=true;
-for(let i=0;i<5;i++) for(let n=0;n<7;n++){
+for(let i=0;i<5;i++) for(let n=0;n<8;n++){
   $('pattern').value=String(n);
   $('actPractice').value='3';
   launch('train',i);
@@ -21,7 +21,7 @@ for(let i=0;i<5;i++) for(let n=0;n<7;n++){
   check(game.boss.sequence>1 && game.p.hp===3 && game.boss.hp===game.boss.max && game.boxes,'Ensayo '+i+' '+n);
 }
 check(profile.coins===0,'Premios de práctica');
-console.log('OK 35 ensayos repetibles');
+console.log('OK 40 ensayos repetibles');
 launch('rush');
 for(let i=0;i<5;i++){
   check(level===i && game.p.hp===(i?2:3),'Relevo de vidas');
@@ -54,17 +54,3 @@ check(game.event==='duo' && game.partner.x===373,'Reinicio');
 profile.charm='';
 for(let i=0;i<5;i++){start(i);game.won=true;finish(true);}
 check(profile.masks.length===5,'Llaves');
-for(const dif of ['easy','normal','hard']){
- $('arcDifficulty').value=dif;
- launch('secret');
- keys.add('KeyJ');
- for(let k=0;k<700 && screen==='play';k++){
-   const h=game.hazards.find(h=>h.life>0 && (game.p.x-h.x)/h.clock>(h.y===534?-.2:0) && (game.p.x-h.x)/h.clock<.31);
-   keys.delete('KeyS');
-   if(h?.y===534)keys.add('KeyS');else if(h)pressed.add('Space');
-   step(.075);
- }
- check(game.won,'Reloj '+dif);
- console.log('OK Don Tic Tac',dif,game.elapsed.toFixed(1),game.hits);
-}
-console.log('OK retos, perfiles, tienda, cooperativo y reloj');

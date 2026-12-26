@@ -249,7 +249,7 @@ function parry(g, p) {
 function bonusResults(g, won) {
   let b = g.boss;
   let progress = g.mode === 'path' ? g.far / 11 : g.mode === 'tutorial' ? g.step / 6 : 1 - b.hp / b.max;
-  if (!g.mode && g.dif === 'hard') progress = b.secret ? .8 + progress * .2 : progress * .8;
+  if (!g.mode && g.event!=='secret' && g.dif === 'hard') progress = b.secret ? .8 + progress * .2 : progress * .8;
   $('distance').hidden = won;
   $('distance').value = progress;
   if (won && g.event !== 'secret') {
@@ -264,7 +264,7 @@ function bonusResults(g, won) {
       path: 'Arma desbloqueada · Cometa. Pulsa I para elegirla.',
       flight: 'Especial desbloqueado · Aurora. Pulsa O para equiparlo.'
     }[g.mode] : g.title + ' · ' + Math.round(progress * 100) + ' % completado');
-  } else if (!won) say('resultText', Math.round(progress * 100) + ' % del duelo completado. ' + ['Salta la cabeza también al volver.', 'Aléjate del adorno antes de que explote.', 'Salta al pelotón de un solo impulso.', 'Busca el hueco entre las cajas.', 'Muévete en contra de la corriente del saco.'][level]);
+  } else if (!won) say('resultText', Math.round(progress * 100) + ' % del duelo completado. ' + (g.arena?.move?.[1] || g.arena?.book.tip || 'Ensaya el ataque en el Salón de retos.'));
 }
 
 

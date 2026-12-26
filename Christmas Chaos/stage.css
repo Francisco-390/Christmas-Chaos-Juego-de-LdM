@@ -486,68 +486,6 @@ body[data-view=play] .curtain {
 
 /* Marcadores */
 
-#hud {
-    display: grid;
-    grid-template-columns: 1fr 2fr 1fr;
-    grid-template-rows: auto 1fr auto;
-    align-items: start;
-    padding: 22px;
-    gap: 28px;
-    text-align: center;
-}
-
-.life,#health,#belt,#call {
-    background: #11232deb;
-    border: 2px solid #efc783;
-    border-radius: 17px;
-    box-shadow: 0 4px #371723;
-    padding: 10px 24px;
-    font: bold 23px Georgia;
-}
-
-#health {
-    justify-self: start;
-    color: #ff7666;
-    font-size: 32px;
-}
-
-.meter {
-    height: 12px;
-    background: #56394a;
-    margin: 5px 0;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.meter i {
-    display: block;
-    background: var(--accent);
-    height: 100%;
-    transition: width .12s;
-}
-
-.life small {
-    letter-spacing: .18em;
-    font: 700 14px Arial;
-}
-
-#belt {
-    grid-area: 3/1/4/-1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 20px;
-    padding: 7px 28px;
-}
-
-#belt>div {
-    width: 250px;
-}
-
-#charge {
-    background: #ff96b6;
-}
-
 #call,#slate {
     position: absolute;
     top: 125px;
@@ -589,10 +527,6 @@ body[data-view=play] .curtain {
 }
 
 @media(pointer:coarse) {
-    #belt {
-        margin-bottom: 60px;
-        font-size: 17px;
-    }
     #touch {
         bottom: 3px;
     }

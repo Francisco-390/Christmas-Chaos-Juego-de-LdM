@@ -1,0 +1,40 @@
+/* Dibujos anclados por los pies y piezas reutilizables de escenario. */
+#enemy.mobileBoss { position:absolute; left:0; top:0; bottom:auto; transform-origin:50% 100%; animation:none; }
+#enemy.mobileBoss #bossArt { animation:none; transform:none; }
+.mobileBoss.weakSpot #bossArt { filter:drop-shadow(0 0 7px #ffd77d) drop-shadow(0 0 3px #fff8cc); }
+.mobileBoss.risk #bossArt { filter:drop-shadow(0 0 6px #ff5b2c); }
+#enemy.mobileBoss #bossArt.flash { filter:brightness(1.57) saturate(.35); }
+#enemy.mobileBoss.curtainExit #bossArt { animation:despedida 1.55s both; }
+@keyframes despedida { 25%{transform:translateY(-42px) rotate(9deg)} 72%{transform:translateY(0)} to{opacity:.08} }
+#stage #scenery,#troupe {position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#backdrop{transition:filter .6s,opacity .45s}
+#scenery .ledge,#scenery .island,#troupe .prop,#troupe .trace{position:absolute;left:0;top:0;background: center/contain no-repeat;pointer-events:none}
+#scenery .ledge,#scenery .island{background-size:100% 100%;filter:drop-shadow(0 4px 3px #190e1c66)}
+#stage.icy::after{display:none}
+.house4:before,.house0:not(.act1):before,.house2:before{content:'';position:absolute;top:610px;bottom:0;left:0;right:0;background:url(assets/set4.webp) center 64%/cover;filter:brightness(.46)}
+.house0:not(.act1):before{background-image:url(assets/set0.webp);filter:brightness(.65);animation:deshielo 8s linear infinite alternate}
+.house2:before{background:url(assets/deck2.webp) left top/330px 74px repeat-x;filter:brightness(.79);animation:fabrica var(--beltTime,5.79s) linear infinite}
+.house2.act2:before{animation-direction:reverse}
+.house5:before{content:'';position:absolute;width:480px;height:480px;left:400px;top:77px;background:url(assets/p14.webp) center/contain no-repeat;opacity:.29;animation:volante 28s linear infinite}
+@keyframes volante{to{transform:rotate(360deg)}}
+@keyframes fabrica{to{background-position:-330px 0}}
+@keyframes deshielo{to{background-position:76% 68%}}
+#troupe .live{filter:drop-shadow(0 0 4px #fff6cf) drop-shadow(0 1px 2px #32132b)}
+#troupe .needle{filter:sepia(1) saturate(10) hue-rotate(317deg) drop-shadow(0 0 5px red)}
+#troupe .return{filter:drop-shadow(0 0 8px #ff2992)}
+#troupe .echo{filter:sepia(1) saturate(4) hue-rotate(270deg)}
+#troupe .target,.ledge.cracking{animation:avisoLocal .28s alternate infinite}
+@keyframes avisoLocal{to{opacity:.5;filter:drop-shadow(0 0 7px #f93131) brightness(1.3)}}
+#troupe .trace{border:2px solid #ff604d;background:#ff392052;border-radius:50%}
+#troupe .trace.green{border-radius:0;border-color:#00ffe4;background:#00ffe433}
+.contrast #troupe .live,.contrast .mobileBoss.risk #bossArt{filter:drop-shadow(0 0 2px black) drop-shadow(0 0 7px yellow)}
+#game .reduced .cracking,.reduced .cracking{filter:brightness(.65)}
+#game .reduced .target,.reduced .target{outline:2px dashed #ffe780}
+#stage.dark #scenery{opacity:.46}
+#stage.dark #enemy #bossArt{visibility:visible}
+#stage.dark #enemy #aura{display:none}
+#world #slate{font-size:48px}
+@keyframes aliento { 50% { transform:scale(1.012,.982) } }
+@media(prefers-reduced-motion:no-preference){
+  #enemy.mobileBoss #bossArt.respira{transform-origin:50% 100%;animation:aliento 1.36s ease-in-out infinite}
+}

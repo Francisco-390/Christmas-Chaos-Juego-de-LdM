@@ -55,27 +55,15 @@ function impact(h) {
   v.onanimationend = () => v.remove();
 }
 
-function perform(n) {
-  let i = n === 6 ? 30 + level : n === 5 ? 25 + level : level * 5 + n,
-    e = $('enemy');
-  e.className = 'attack a' + i;
-  const f = 145 + i * 29;
-  tone(f, .21, sfxVol * .09, ['triangle', 'square', 'sine', 'sawtooth', 'triangle'][level], f * (1.15 + n * .16));
-  tone(f * .8, .32, sfxVol * .08, 'triangle', 60 + n * 50, .56);
-  game.call = n === 6 ? director().tip : levels[level].attacks[n];
-  if (n === 6) game.pulse = 0;
-  game.called = game.elapsed;
-}
-
 function resetView() {
-  for (const id of ['objects', 'effects']) $(id).replaceChildren();
+  for (const id of ['objects', 'effects','troupe','scenery']) $(id).replaceChildren();
   $('enemy').className = 'enter';
   $('enemy').hidden = false;
   $('world').className = profile.contrast ? 'contrast' : '';
   $('backdrop').style.backgroundImage = 'url(assets/' + levels[level].bg + '.webp)';
   $('game').style.setProperty('--accent', levels[level].color);
   $('bossArt').dataset.form = '';
-  $('bossArt').style.setProperty('--strip', 'url(assets/' + levels[level].sprite + '_attack.webp)');
+  $('scenery').className=''; $('scenery').dataset.set='';
   $('slate').hidden = false;
   draw();
 }
@@ -158,40 +146,20 @@ function draw() {
   $('stage').classList.toggle('shake', !reduce && g.shake > 0);
   $('backdrop').style.setProperty('--drift', reduce ? '0px' : (490 - p.x) * .04 + 'px');
   $('stage').classList.toggle('icy', g.ice > 0);
-  $('stage').classList.toggle('giant', level === 4 && b.phase >= 3);
-  $('stage').classList.toggle('pendulum', level === 2 && b.pattern === 6);
-  if (g.pulse) $('enemy').style.setProperty('--pulse', g.pulse+'s');
-  foe.classList.toggle('melting', !!g.puddle);
-  foe.classList.toggle('horns', level===4 && b.pattern===2 && !b.dead);
-  foe.classList.toggle('clockwork', g.event==='secret');
   foe.hidden = !!(g.mini || g.mode);
   $('stage').classList.toggle('flight', g.mode === 'flight');
   $('stage').classList.toggle('platform', g.mode === 'path');
   $('stage').classList.toggle('dark', g.dark > 0 && !reduce);
-  if (art.dataset.form !== String(b.phase)) {
-    art.dataset.form = b.phase;
-    bg(art, b.phase === 1 ? l.sprite : 'b' + level + '-' + Math.min(3, b.phase));
-    if (b.phase > 1) foe.className = 'morph';
+  if(inArena(g)) drawArena(g);
+  else {
+    $('backdrop').style.filter='';
+    $('stage').classList.remove('abyss');
   }
-  if (g.elapsed - g.called > 1.3 && !b.dead && foe.className.startsWith('attack')) foe.className = '';
-  if (b.dead) foe.className = 'out';
-  art.classList.toggle('flash', b.flash > 0 && !reduce);
   drawObjects(g);
   drawClub(g);
-  say('health', '♥ '.repeat(Math.max(0, p.hp)) + '♡ '.repeat(Math.max(0, p.maxhp - p.hp)));
-  say('name', g.title || (g.mini ? 'Fábrica de canela' : l.boss));
-  say('phase', g.mode === 'path' ? 'TRONCO ' + (g.at + 1) + ' / 12' : g.mode === 'tutorial' ? 'LECCIÓN ' + Math.min(6, g.step + 1) + ' / 6' : g.mini ? g.stars + ' / 7 estrellas   ·   ' + g.sent + ' / 10 jaulas' : b.secret ? 'IV · MEDIANOCHE' : 'FASE ' + b.phase);
-  $('hp').style.width = 100 * (g.mode === 'path' ? g.far / 11 : g.mode === 'tutorial' ? g.step / 6 : g.mini ? g.stars / 7 : b.hp / b.max) + '%';
-  $('charge').style.width = p.charge + '%';
-  say('power', g.mini ? 'Dispara y recoge' : 'L  ✦  ' + (p.aurora ? 'Aurora' : 'Azúcar') + (p.charge >= 100 ? '  ¡LISTO!' : ''));
-  say('weapon', (equipment().length > 1 && !g.mini ? 'I  ⇄  ' : 'J  ·  ') + p.weapon);
-  say('dash', p.dashCD ? 'K   ' + p.dashCD.toFixed(1) + ' s' : 'K   Dash');
-  say('points', g.score + ' pts  ·  ' + Math.floor(g.priorTime + g.elapsed) + ' s');
-  say('call', g.intro > .62 && !g.event && !g.mode && !g.mini ?
-    ['«¡Te vas a quedar de piedra!»','«¿Vienes a por la estrella?»','«¡A mi señal, soldados!»','«¿Qué caja eliges, galleta?»','«Tu luz se apaga aquí.»'][level] : g.tip ? g.tip : g.toastTime ? g.toast : g.elapsed - g.called < 1.38 ? g.call : '');
-  $('slate').hidden = !(g.intro > 0 || g.over > 0);
-  say('slate', g.over ? g.won ? '¡Bravo!' : '¡Vaya, migas!' : g.intro < .62 ? '¡A luchar!' : g.title || (g.mini ? 'Atrapa 7 estrellas' : l.name));
+  drawHud(g);
 }
+
 // Contador opcional con el tiempo real de requestAnimationFrame.
 let meterStart = 0,
   meterCount = 0;
@@ -212,3 +180,83 @@ function meter(now) {
   }
 }
 
+
+// Cada elemento visual se coloca a partir de las coordenadas del simulador.
+function drawArena(g){
+  const a=g.arena, b=g.boss, id=a?.id??(g.clockTrial||g.event==='secret'?5:level);
+  const foe=$('enemy'), art=$('bossArt'), scene=$('scenery'), root=$('troupe');
+  const phase=a?.phase||b.phase;
+  const h=a?.height||290, dir=a?.dir||-1;
+  const intro=g.intro>0;
+  let frame=a?.frame??-1;
+  if(!a || intro)frame=Math.floor(g.intro*9)%4;
+  if(b.dead)frame=11;
+  else if(b.flash>0 && a && !a.danger && !(a.morph>0) && frame===-1 && g.elapsed-g.punch<.055)frame=10;
+  foe.className='mobileBoss'+(b.dead?' curtainExit':'');
+  foe.style.transformOrigin=a?.centreSpin?'50% 50%':'50% 100%';
+  foe.style.width=h*(a?.wide||1)+'px';
+  foe.style.height=h+'px';
+  const enter=reduce?0:unit((g.intro-.68)/1.12);
+  foe.style.transform='translate3d('+(b.x+enter*455)+'px,'+b.y+'px,0) translate(-50%,-100%) rotate('+(a?.turn||0)+'deg) scaleX('+(-dir)+')';
+  foe.style.opacity=a?.hidden&&!b.dead?'0':'1';
+  foe.classList.toggle('weakSpot',!!a?.open&&!b.dead);
+  foe.classList.toggle('risk',!!a?.danger);
+  art.classList.toggle('flash',b.flash>0&&!reduce);
+  art.classList.toggle('respira',!reduce && frame===-1 && !a?.danger && !b.dead);
+  const pic=frame==='solo'?'solo'+id:frame>=0?'act'+id:id===5?(phase>=3?'solo5':'reloj'+(phase-1)):
+    phase===1?levels[id].sprite:'b'+id+'-'+Math.min(3,phase);
+  if(art.dataset.pose!==pic+':'+frame){
+    bg(art,pic);art.dataset.pose=pic+':'+frame;
+    art.style.backgroundSize=frame>=0?'400% 400%':'contain';
+    art.style.backgroundPosition=frame>=0?(frame%4*100/3)+'% '+(Math.floor(frame/4)*100/3)+'%':'center bottom';
+  }
+  const key=id+'-'+phase+'-'+g.event;
+  if(scene.dataset.set!==key){
+    scene.dataset.set=key;
+    const set=phase===2?'mid'+id:phase>2||id===5?'set'+id:g.event==='mirror'?['castle','village','sky','factory','theatre'][level]:levels[level].bg;
+    bg($('backdrop'),set);
+    $('backdrop').style.filter=phase>=3?'saturate(1.28) brightness(.77)':'brightness(.91)';
+    scene.className='house house'+id+' act'+phase;
+  }
+  if(!a)return;
+  scene.style.setProperty('--beltTime',330/(57*a.speed)+'s');
+  const seen=new Set();
+  function piece(owner,box,cls,image,x,y,w,height,angle=0){
+    let node=owner.node;
+    if(!node)node=owner.node=el(cls,box);else if(node.parentNode!==box && !Array.from(box.children).includes(node))box.append(node);
+    seen.add(node);
+    if(node.className!==cls)node.className=cls;
+    if(image && node.dataset.pic!==image){bg(node,image);node.dataset.pic=image;}
+    node.style.width=w+'px';node.style.height=height+'px';
+    node.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-50%) rotate('+angle+'deg)';
+  }
+  if(a.gaps.length){
+    a.islands=a.islands||[{}, {}, {}, {}];
+    for(let i=0;i<4;i++){
+      const width=320-a.gaps[0][1];
+      piece(a.islands[i],scene,'island','deck'+a.id,160+i*320,636,width,62);
+    }
+  }
+  for(const d of a.floor) {
+    if(d.disabled)continue;
+    const height=d.kind==='gear'?d.w:d.w*(id===3?.25:.2);
+    piece(d,scene,'ledge '+d.kind+(d.weak?' cracking':''),d.pic,d.x,d.y+height*(d.kind==='hand'?.21:.44),d.w,height,d.rotation);
+  }
+  if(!b.dead)for(const o of a.items.values()){
+    if(o.spent || !o.size)continue;
+    piece(o,root,'prop '+o.tag+(o.r?' live':''),o.pic,o.x,o.y,o.size,o.size,o.spin);
+  }
+  if(g.boxes){
+    a.debug=a.debug||{};
+    const trace=(k,x,y,w,h,cls='red')=>piece(a.debug[k]||(a.debug[k]={}),root,'trace '+cls,'',x,y,w,h);
+    if(!a.hidden&&!a.morph)piece(a.debug.boss||(a.debug.boss={}),root,'trace green','',
+        b.x+Math.sin(a.turn*Math.PI/180)*h*.42*(a.centreSpin?0:1),
+        b.y-(a.centreSpin?1:Math.cos(a.turn*Math.PI/180))*h*.42,h*.58*a.wide,h*.82,a.centreSpin?0:a.turn);
+    if(a.danger)trace('body',a.danger.x,a.danger.y,a.danger.r*2,a.danger.r*2);
+    for(const o of a.items.values())if(o.r&&!o.spent)trace('h'+o.key,o.x,o.y,2*o.r,2*o.r);
+    for(const d of a.floor)if(!d.disabled)piece(a.debug['d'+d.key]||(a.debug['d'+d.key]={}),root,'trace green','',d.x,d.y,d.w,4,d.kind==='hand'?d.rotation:0);
+  }
+  for(const box of [scene,root])for(const node of Array.from(box.children))if(!seen.has(node)){
+    node.remove();
+  }
+}

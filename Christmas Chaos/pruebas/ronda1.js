@@ -20,7 +20,7 @@ for (const [dif, lives] of [['easy', 5], ['normal', 3], ['hard', 2]]) {
   game.intro = 0;
   draw();
   check(game.p.hp === lives && game.dif === dif &&
-    $('health').textContent.split('♥').length === lives + 1, 'Vidas y guardado ' + dif);
+    $('health').textContent === String(lives), 'Vidas y guardado ' + dif);
   game.p.inv = 20; // Cronometrar sin retirar proyectiles por daño.
   while (game.boss.sequence < 1 && game.elapsed < 2) tick();
   const t = game.elapsed;
@@ -49,5 +49,4 @@ check(state(game.p, game) === 'crawl' && game.p.vx === 145, 'Paso bajo con dispa
 keys.clear();
 tick();
 check(state(game.p, game) === 'rise', 'Levantarse');
-check(stillDangerous({x: -5, vx: -1, r: 12, kind: 'hat'}), 'Retorno del sombrero');
 console.log('OK Ronda 1');

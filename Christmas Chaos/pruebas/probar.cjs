@@ -1,7 +1,7 @@
 // Simula solo las interfaces necesarias del navegador para ejecutar la lógica.
 // No evalúa el dibujo CSS, latencia, sonido ni la frecuencia de refresco.
 process.chdir(require('path').join(__dirname, '..'));
-for (const test of ['ronda1', 'mecanicas', 'patrones', 'duelos', 'retos', 'club']) {
+for (const test of process.argv.length>2 ? process.argv.slice(2) : ['ronda1', 'mecanicas', 'patrones', 'duelos', 'retos', 'club', 'marcador', 'arena']) {
   const fs = require('fs'),
     vm = require('vm'),
     html = fs.readFileSync('index.html', 'utf8');

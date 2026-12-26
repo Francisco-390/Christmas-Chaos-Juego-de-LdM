@@ -1,0 +1,179 @@
+/* La arena mide 1280 × 720 y se escala como una sola pieza. */
+#hud {
+    --edge: #261817;
+    --face: #ffe6b4;
+    --blood: #ec4937;
+    --sugar: #ffacbb;
+    --empty: #223033;
+    font: 700 20px Fraunces, Georgia, serif;
+    text-shadow: none;
+}
+#track {
+    position: absolute;
+    top: 20px;
+    left: 28%;
+    width: 44%;
+    height: 8px;
+    box-sizing: border-box;
+    background: var(--empty);
+    border: 1px solid var(--edge);
+    box-shadow: 0 0 0 1px #fff0c1db;
+    border-radius: 6px;
+    overflow: hidden;
+}
+#hp {
+    display: block;
+    height: 100%;
+    background: var(--blood);
+    box-shadow: inset 0 2px #ffffff42;
+    transition: width .11s linear;
+}
+#track::before, #track::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: var(--face);
+    box-shadow: 1px 0 var(--edge);
+}
+#track::before { left: 32%; }
+#track::after { left: 65%; }
+#track[data-marks="clock"]::before { left: 33%; }
+#track[data-marks="clock"]::after { left: 66%; }
+#track[data-marks="half"]::before { left: 50%; }
+#track[data-marks="half"]::after,
+#track[data-marks="none"]::before,
+#track[data-marks="none"]::after { display:none; }
+
+/* Cada una de las cinco cartas equivale a 20 puntos. */
+#hand, #energy, #health { display:flex; align-items:center; }
+#hand { position:absolute; left:19px; top:14px; }
+#health, #energy i {
+    box-sizing:border-box;
+    border:2px solid var(--edge);
+    border-radius:5px;
+    box-shadow: 1px 2px 0 var(--edge), inset 0 0 0 1px #fff1c8;
+}
+#health {
+    justify-content:center;
+    width:77px;
+    height:44px;
+    font-size:30px;
+    transform:rotate(-4deg);
+    color:var(--edge);
+    background: var(--face) url(assets/papel.webp) center/cover;
+    margin-right:12px;
+}
+#health::before {
+    content:"";
+    width:39px;
+    height:34px;
+    margin-right:3px;
+    background:center/contain no-repeat url(assets/vida.webp);
+}
+#health.last { color:#fff9dd; background:#9e2119; animation:ultimaCarta .34s both; }
+#energy i {
+    width:27px;
+    height:36px;
+    margin-right:3px;
+    position:relative;
+    background:linear-gradient(to top,var(--sugar) var(--fill),var(--empty) var(--fill));
+    transition: transform .16s ease;
+}
+#energy.aurora { --sugar:#78ecee; }
+#energy i::after {
+    content:"";
+    position:absolute;
+    left:2px; right:2px; top:3px; bottom:3px;
+    background:center/contain no-repeat url(assets/p8.webp);
+    opacity:.32;
+    filter:grayscale(1);
+}
+#energy i.full::after { opacity:1; filter:none; }
+#energy i.full { transform: translateY(-2px); }
+#energy.ready i { animation:manoLista .36s ease-out; background:#ffdf89; }
+#energy.ready i:nth-child(2) { animation-delay:.04s; }
+#energy.ready i:nth-child(3) { animation-delay:.08s; }
+#energy.ready i:nth-child(4) { animation-delay:.12s; }
+#energy.ready i:nth-child(5) { animation-delay:.16s; }
+#energy.ready::after {
+    content:"¡Listo!";
+    color:#fff0bd;
+    font-size:18px;
+    text-shadow:1px 2px #24100a,0 0 5px #000;
+    margin-left:6px;
+}
+@keyframes manoLista { 50% { transform:translateY(-8px) rotate(6deg); } }
+@keyframes ultimaCarta { 50% { transform:rotate(5deg) scale(1.09); } }
+
+#cueTitle, #switchNote, #modeBar, #call {
+    position:absolute;
+    color:var(--stock);
+    background:var(--pine);
+    border:1px solid var(--ink);
+    box-shadow:inset 0 0 0 1px var(--stock),1px 2px var(--ink);
+    padding:4px 11px;
+    font:700 19px Fraunces, Georgia, serif;
+    text-shadow:none;
+    pointer-events:none;
+}
+#cueTitle {
+    top:38px; left:50%;
+    transform:translateX(-50%);
+    animation:cambioActo .22s ease-out;
+}
+#modeBar, #switchNote { top:67px; left:18px; font-size:17px; }
+#switchNote { left:18px; top:105px; animation:cambioActo .15s ease-out; }
+#call {
+    color:var(--ink);
+    background:var(--paper) center/cover;
+    top:39px;
+    margin:0;
+    max-width:620px;
+    white-space:normal;
+}
+#world #slate {
+    font:700 italic 54px/1.1 Fraunces, Georgia, serif;
+    width:auto;
+    max-width:94%;
+    background:var(--pine);
+    color:var(--stock);
+    text-shadow:0 3px var(--ink);
+    border:5px double var(--stock);
+    padding:12px 30px;
+    white-space:nowrap;
+    top:35%;
+}
+#world #hud.hasTitle ~ #call { top:78px; }
+#performanceMeter { top:76px; right:18px; padding:3px 6px; }
+@keyframes cambioActo { from { opacity:0; margin-top:-8px; } }
+#inventory {
+    display:grid;
+    grid-template-columns:auto 1fr;
+    margin:0 0 14px;
+    padding:8px 0;
+    border-block:3px double var(--ink);
+    font-size:clamp(15px,2.2vh,19px);
+    text-align:left;
+    color:var(--ink);
+}
+#inventory dd { text-align:right; color:var(--pine); margin:0; }
+#inventory dd, #inventory dt { padding:2px 0; }
+.contrast #hud { --blood:#ffed44; --empty:#070707; --edge:#000; --sugar:#33ffff; }
+.contrast #track::before,.contrast #track::after { background:#000; box-shadow:1px 0 white; }
+.contrast #cueTitle,.contrast #switchNote,.contrast #call,.contrast #modeBar {
+    background:black; color:white; border:2px solid white; box-shadow:none;
+}
+#game.playing .tools { flex-wrap:nowrap; max-width:none; }
+#game.playing #top { padding:10px 14px; }
+@media (max-width:900px) {
+    #game.playing .tools {gap:4px}
+    #game.playing #top {padding:5px 6px}
+}
+
+/* El telón nunca cubre un combate ya en marcha. */
+#game.quickEntry .curtain { display:none; }
+@media (max-width:470px) and (orientation:landscape) {
+    #track { left:27%; width:36%; }
+}
